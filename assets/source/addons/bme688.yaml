@@ -1,0 +1,203 @@
+esphome:
+  on_boot:
+    - priority: -100
+      then:
+        - lambda: |-
+            if (!isnan(id(bme688_temp_offset).state)) {
+              id(bsec_virtual_sensor)->set_temperature_offset((float) id(bme688_temp_offset).state);
+            }
+
+bme68x_bsec2_i2c:
+  i2c_id: i2c_bus
+  id: bsec_virtual_sensor
+  address: 0x76
+  model: bme688
+  sample_rate: LP
+  supply_voltage: 3.3V
+  state_save_interval: 6h
+  operating_age: 4d 
+
+sensor:
+  - platform: bme68x_bsec2
+    temperature:
+      name: "BME688 Temperature"
+      disabled_by_default: true
+      id: bme_temp
+      filters:
+        - lambda: |-
+            if (id(env_publish_live)) {
+              return x;
+            }
+            static uint32_t last_publish = 0;
+            const uint32_t now = millis();
+            if (last_publish == 0 || (uint32_t)(now - last_publish) >= 60000) {
+              last_publish = now;
+              return x;
+            }
+            return {};
+    pressure:
+      name: "BME688 Pressure"
+      disabled_by_default: true
+      id: bme_pressure
+      filters:
+        - lambda: |-
+            if (id(env_publish_live)) {
+              return x;
+            }
+            static uint32_t last_publish = 0;
+            const uint32_t now = millis();
+            if (last_publish == 0 || (uint32_t)(now - last_publish) >= 60000) {
+              last_publish = now;
+              return x;
+            }
+            return {};
+    humidity:
+      name: "BME688 Humidity"
+      disabled_by_default: true
+      id: bme_rh
+      filters:
+        - lambda: |-
+            if (id(env_publish_live)) {
+              return x;
+            }
+            static uint32_t last_publish = 0;
+            const uint32_t now = millis();
+            if (last_publish == 0 || (uint32_t)(now - last_publish) >= 60000) {
+              last_publish = now;
+              return x;
+            }
+            return {};
+    gas_resistance:
+      name: "BME688 Gas Resistance (kΩ)"
+      disabled_by_default: true
+      id: bme_gas_resistance_kohm
+      unit_of_measurement: "kΩ"
+      accuracy_decimals: 1
+      icon: mdi:omega
+      filters:
+        - multiply: 0.001
+        - lambda: |-
+            if (id(env_publish_live)) {
+              return x;
+            }
+            static uint32_t last_publish = 0;
+            const uint32_t now = millis();
+            if (last_publish == 0 || (uint32_t)(now - last_publish) >= 60000) {
+              last_publish = now;
+              return x;
+            }
+            return {};
+    iaq:
+      name: "BME688 IAQ"
+      disabled_by_default: true
+      id: bme_iaq
+      filters:
+        - lambda: |-
+            if (id(env_publish_live)) {
+              return x;
+            }
+            static uint32_t last_publish = 0;
+            const uint32_t now = millis();
+            if (last_publish == 0 || (uint32_t)(now - last_publish) >= 60000) {
+              last_publish = now;
+              return x;
+            }
+            return {};
+    co2_equivalent:
+      name: "BME688 CO₂ Equivalent"
+      disabled_by_default: true
+      id: bme_co2_eq
+      icon: "mdi:molecule-co2"
+      unit_of_measurement: "ppm"
+      accuracy_decimals: 0
+      state_class: measurement
+      filters:
+        - lambda: |-
+            if (id(env_publish_live)) {
+              return x;
+            }
+            static uint32_t last_publish = 0;
+            const uint32_t now = millis();
+            if (last_publish == 0 || (uint32_t)(now - last_publish) >= 60000) {
+              last_publish = now;
+              return x;
+            }
+            return {};
+    breath_voc_equivalent:
+      name: "BME688 VOC Equivalent"
+      disabled_by_default: true
+      id: bme_voc_eq
+      filters:
+        - lambda: |-
+            if (id(env_publish_live)) {
+              return x;
+            }
+            static uint32_t last_publish = 0;
+            const uint32_t now = millis();
+            if (last_publish == 0 || (uint32_t)(now - last_publish) >= 60000) {
+              last_publish = now;
+              return x;
+            }
+            return {};
+
+number:
+  - platform: template
+    id: bme688_temp_offset
+    name: "BME688 Temp Offset"
+    disabled_by_default: true
+    icon: mdi:thermometer-plus
+    unit_of_measurement: "°C"
+    min_value: -50
+    max_value: 50
+    step: 0.01
+    initial_value: 12.43
+    optimistic: true
+    restore_value: true
+    mode: box
+    on_value:
+      - lambda: |-
+          if (!isnan(x)) {
+            id(bsec_virtual_sensor)->set_temperature_offset((float) x);
+          }
+
+text_sensor:
+  - platform: bme68x_bsec2
+    iaq_accuracy:
+      id: bme_iaq_accuracy
+      name: "BME688 IAQ Accuracy"
+      disabled_by_default: true
+
+  - platform: template
+    id: bme_iaq_classification
+    name: "BME688 IAQ Classification"
+    disabled_by_default: true
+    icon: mdi:air-filter
+    lambda: |-
+      // No valid IAQ state yet; never convert NaN to an integer.
+      if (!id(bme_iaq).has_state() || !std::isfinite(id(bme_iaq).state)) {
+        return {"unknown"};
+      }
+      if ( int(id(bme_iaq).state) <= 50) {
+        return {"Excellent"};
+      }
+      else if (int(id(bme_iaq).state) >= 51 && int(id(bme_iaq).state) <= 100) {
+        return {"Good"};
+      }
+      else if (int(id(bme_iaq).state) >= 101 && int(id(bme_iaq).state) <= 150) {
+        return {"Lightly polluted"};
+      }
+      else if (int(id(bme_iaq).state) >= 151 && int(id(bme_iaq).state) <= 200) {
+        return {"Moderately polluted"};
+      }
+      else if (int(id(bme_iaq).state) >= 201 && int(id(bme_iaq).state) <= 250) {
+        return {"Heavily polluted"};
+      }
+      else if (int(id(bme_iaq).state) >= 251 && int(id(bme_iaq).state) <= 350) {
+        return {"Severely polluted"};
+      }
+      else if (int(id(bme_iaq).state) >= 351) {
+        return {"Extremely polluted"};
+      }
+      else {
+        return {"error"};
+      }

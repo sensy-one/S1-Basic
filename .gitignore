@@ -1,0 +1,13 @@
+.DS_Store
+.esphome/
+__pycache__/
+*.py[cod]
+secrets.yaml
+.env
+/build/
+/dist/
+/releases/
+*.bin
+*.elf
+*.map
+*.log

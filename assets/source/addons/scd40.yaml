@@ -1,0 +1,116 @@
+esphome:
+  on_boot:
+    - priority: -100
+      then:
+        - lambda: |-
+            if (!isnan(id(scd40_temp_offset).state)) {
+              id(scd40_sensor)->set_temperature_offset((float) id(scd40_temp_offset).state);
+            }
+
+sensor:
+  - platform: scd4x
+    id: scd40_sensor
+    measurement_mode: periodic
+    automatic_self_calibration: false
+    update_interval: 5s      
+    co2:
+      name: "SCD40 CO₂ Concentration"
+      disabled_by_default: true
+      id: scd_co2
+      icon: "mdi:molecule-co2"
+      filters:
+        - lambda: |-
+            if (id(env_publish_live)) {
+              return x;
+            }
+            static uint32_t last_publish = 0;
+            const uint32_t now = millis();
+            if (last_publish == 0 || (uint32_t)(now - last_publish) >= 60000) {
+              last_publish = now;
+              return x;
+            }
+            return {};
+      device_class: carbon_dioxide
+      unit_of_measurement: "ppm"
+      accuracy_decimals: 0
+      state_class: measurement
+    temperature:
+      name: "SCD40 Temperature"
+      disabled_by_default: true
+      id: scd40_temp
+      unit_of_measurement: "°C"
+      icon: "mdi:thermometer"
+      filters:
+        - lambda: |-
+            if (id(env_publish_live)) {
+              return x;
+            }
+            static uint32_t last_publish = 0;
+            const uint32_t now = millis();
+            if (last_publish == 0 || (uint32_t)(now - last_publish) >= 60000) {
+              last_publish = now;
+              return x;
+            }
+            return {};
+    humidity:
+      name: "SCD40 Humidity"
+      disabled_by_default: true
+      id: scd40_rh
+      unit_of_measurement: "%"
+      icon: "mdi:water-percent"
+      filters:
+        - lambda: |-
+            if (id(env_publish_live)) {
+              return x;
+            }
+            static uint32_t last_publish = 0;
+            const uint32_t now = millis();
+            if (last_publish == 0 || (uint32_t)(now - last_publish) >= 60000) {
+              last_publish = now;
+              return x;
+            }
+            return {};
+
+number:
+  - platform: template
+    id: scd40_temp_offset
+    name: "SCD40 Temp Offset"
+    disabled_by_default: true
+    icon: mdi:thermometer-plus
+    unit_of_measurement: "°C"
+    min_value: -50
+    max_value: 50
+    step: 0.01
+    initial_value: 17.02
+    optimistic: true
+    restore_value: true
+    mode: box
+    on_value:
+      - lambda: |-
+          if (!isnan(x)) {
+            id(scd40_sensor)->set_temperature_offset((float) x);
+          }
+
+button:
+  - platform: template
+    name: "SCD40 | Forced Calibration"
+    disabled_by_default: true
+    id: scd40_forced_calibration_btn
+    icon: "mdi:tune"
+    entity_category: config
+    on_press:
+      - scd4x.perform_forced_calibration:
+          id: scd40_sensor
+          value: 426           
+
+  - platform: template
+    name: "SCD40 | Factory Reset"
+    disabled_by_default: true
+    id: scd40_factory_reset_btn
+    icon: "mdi:factory"
+    entity_category: config
+    on_press:
+      - scd4x.factory_reset: scd40_sensor
+      - delay: 250ms
+      - button.press: restart_btn
+

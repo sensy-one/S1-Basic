@@ -1,0 +1,5 @@
+packages:
+  basic: !include base.yaml
+  environment: !include addons/environment.yaml
+  bme688: !include addons/bme688.yaml
+  scd40: !include addons/scd40.yaml

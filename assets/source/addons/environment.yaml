@@ -1,0 +1,29 @@
+i2c:
+  id: i2c_bus
+  sda: GPIO5
+  scl: GPIO6
+  scan: false
+
+globals:
+  - id: env_publish_live
+    type: bool
+    restore_value: true
+    initial_value: 'true'
+
+switch:
+  - platform: template
+    id: env_publish_live_switch
+    name: "MODE | Realtime"
+    disabled_by_default: true
+    icon: mdi:speedometer
+    entity_category: config
+    restore_mode: RESTORE_DEFAULT_ON
+    lambda: |-
+      return id(env_publish_live);
+    turn_on_action:
+      - lambda: |-
+          id(env_publish_live) = true;
+    turn_off_action:
+      - lambda: |-
+          id(env_publish_live) = false;
+
