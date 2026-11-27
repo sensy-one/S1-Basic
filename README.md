@@ -232,6 +232,3 @@ S1 Basic needs internet access to retrieve the release manifest. Check that the 
 
 - [GitHub Issues](https://github.com/sensy-one/S1-Basic/issues)
 - [Sensy-One Discord](https://discord.gg/TB78Wprn66)
-- [SENSY-ONE app for Homey](https://homey.app/en-nl/app/com.sensy-one/SENSY-ONE/)
-
-See [LICENSE](LICENSE) for the terms governing this project.
