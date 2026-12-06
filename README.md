@@ -1,234 +1,229 @@
-# Sensy-One S1 Basic
+<a href="https://sensy-one.com/products/s1-basic"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.svg"><img alt="Sensy-One" src=".github/logo-light.svg" height="40"></picture></a>
 
-The **S1 Basic** is a presence sensor for Homey Pro and Home Assistant, with optional indoor climate and air-quality measurements.
+# S1 Basic
 
-![Sensy-One S1 Basic](assets/images/S1_Basic.jpg)
+[![Firmware](https://img.shields.io/github/v/release/sensy-one/S1-Basic?style=for-the-badge&label=firmware&color=2EA44F)](https://github.com/sensy-one/S1-Basic/releases/latest) [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-ESPHome-18BCF2?style=for-the-badge&logo=homeassistant&logoColor=white)](#get-started) [![Homey Pro](https://img.shields.io/badge/Homey%20Pro-app-7B61FF?style=for-the-badge)](https://homey.app/a/com.sensy-one/) [![Discord](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv9%2Finvites%2FTB78Wprn66%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&suffix=%20members&label=Discord&logo=discord&logoColor=white&color=5865F2&style=for-the-badge)](https://discord.com/invite/TB78Wprn66)
 
-## What the S1 Basic can do
+## Welcome
 
-- Track up to three people with the LD2450 mmWave radar
-- Keep qualified stationary targets present during unexpected radar dropouts
-- Show target position, distance, and speed
-- Detect presence and movement up to 6 metres
-- Create three detection zones and one exclusion zone
-- Measure temperature, humidity, air pressure, gas resistance, IAQ, equivalent CO2, and equivalent VOC with the optional BME688 module
-- Measure true CO2, temperature, and humidity with the optional SCD40 module
-- Control the WS2812 RGB LED from Homey Pro or Home Assistant
-- Optionally relay Bluetooth Low Energy devices through the ESPHome Bluetooth proxy
-- Receive firmware updates over Wi-Fi
+<p align="center"><img src="https://sensy-one.com/cdn/shop/files/S1Pro_orbit_case_front_view.png?width=600" alt="S1 Basic" width="220"></p>
 
-Available readings and controls differ by platform and by the installed add-on's
+The S1 Basic knows when someone is in the room, even when they sit still. It follows the people in the room, lets you draw your own zones and connects locally to Home Assistant and Homey Pro over Wi-Fi, without a camera.
 
-## Getting started
+This repository holds the firmware and the setup guide. For specifications, see the [product page](https://sensy-one.com/products/s1-basic).
 
-You need a 5 V USB-C power supply, a 2.4 GHz Wi-Fi network and either Homey Pro or Home Assistant. Connect S1 Basic to your network before adding it to your chosen platform.
+## Get started
 
-**Connect to Wi-Fi**
+### What you need
 
-1. Power S1 Basic via USB-C.
-2. Connect your phone or computer to the **I am Sensy!** Wi-Fi access point. It appears after approximately one minute.
-3. Open `http://192.168.4.1`.
-4. Select your Wi-Fi network and save its credentials.
+- A 5 V USB-C power supply and a USB-C cable. They are not included.
+- A 2.4 GHz Wi-Fi network and its password.
+- A phone or computer with Wi-Fi, to set up the connection.
+- Home Assistant with the ESPHome integration, or Homey Pro with the [SENSY-ONE app](https://homey.app/a/com.sensy-one/).
+- The sensor and your Home Assistant or Homey Pro on the same local network.
 
+### 1. Power on
 
-The optional male and female rear USB-C modules provide alternative power connections. Only the bottom-facing USB-C port supports data transfer for firmware installation.
+1. Connect the S1 Basic to the 5 V USB-C power supply.
+2. Wait until the LED breathes purple. The sensor is waiting to be set up. It keeps breathing purple until Home Assistant or Homey Pro connects to it for the first time.
 
-### Homey Pro
+### 2. Connect to your network
 
-1. Install the [SENSY-ONE app](https://homey.app/en-nl/app/com.sensy-one/SENSY-ONE/) on Homey Pro.
-2. Make sure S1 Basic and Homey Pro are connected to the same local network.
-3. In Homey, go to Devices → + → SENSY-ONE → S1 Basic.
+1. On your phone or computer, open the Wi-Fi settings and join the network **I am Sensy!**. It has no password.
+2. The setup page opens by itself. If it does not, open `http://192.168.4.1` in your browser.
+3. Select your 2.4 GHz network, enter the password and select **Save**.
+4. Wait until **I am Sensy!** disappears. The sensor has now joined your network. Your phone or computer goes back to its usual Wi-Fi; if it does not, reconnect it.
 
-### Home Assistant
+A new sensor opens **I am Sensy!** straight away. If the sensor cannot reach its saved network for 1 minute, it opens **I am Sensy!** again, so you can enter new details.
 
-S1 Basic uses the ESPHome integration over your local network.
+If **I am Sensy!** never appears, the sensor is probably already connected to a network. Look for it in Home Assistant or in your router's list of connected devices.
 
-1. Open **Settings → Devices & services**.
-2. Select the discovered **S1 Basic** ESPHome device.
-3. Complete the setup.
-4. Open the S1 Basic device page to find its readings and controls.
+<details>
+<summary>Optional: Set up Wi-Fi over Bluetooth or USB</summary>
 
-If the device is not discovered automatically, select **Add integration → ESPHome** and enter its local IP address.
+You can also give the sensor your Wi-Fi details with Improv, instead of the **I am Sensy!** network.
 
-The device name includes a unique suffix, such as **s1-basic-xxxxxx**. The LED breathes purple during initial onboarding. When Home Assistant or another ESPHome API client connects, onboarding completes and the LED turns off.
+From Home Assistant over Bluetooth. Your Home Assistant needs Bluetooth or a Bluetooth proxy:
 
-## Configure zones
+1. Power on the sensor near your Home Assistant.
+2. In Home Assistant, go to **Settings > Devices & services**.
+3. Under **Discovered**, find **Improv via BLE** and select **Add**.
+4. Select your 2.4 GHz network, enter the password and confirm.
 
-### Homey Pro
+From a computer over USB:
 
-Open **Settings → Apps → SENSY-ONE → App settings** in Homey. Select your sensor, draw the zones and save. Presence and target-count readings appear for each configured detection zone.
+1. Connect the S1 Basic to your computer with a USB-C data cable. Some cables only charge.
+2. Open [ESPHome Web](https://web.esphome.io/) in Chrome or Edge, select **Connect** and choose the serial port of the sensor.
+3. Select the Wi-Fi option, select your 2.4 GHz network, enter the password and save.
 
-### Home Assistant
+</details>
 
-Use the official **Sensy-One Zone Editor** app to configure zones visually. You do not need to enter all polygon coordinates manually.
+### 3. Add to Home Assistant
 
-**Install the Zone Editor**
+1. In Home Assistant, go to **Settings > Devices & services**.
+2. Under **Discovered**, find the ESPHome device named **S1 Basic** followed by six characters from its MAC address, and select **Add**.
+3. Confirm. Home Assistant does not ask for an encryption key, because the firmware does not use one.
+4. Choose an area for the sensor and select **Finish**.
+5. The LED lights up pink for 2 seconds and then switches off. This happens only on the first connection. Setup is complete.
 
-1. Open **Settings → Apps → App store** in Home Assistant.
-2. Open the three-dot menu and select **Repositories**.
-3. Add this repository:
+If the sensor is not discovered, select **Add integration**, choose **ESPHome** and enter the sensor's IP address. You find the IP address in your router's list of connected devices.
 
-   ```text
-   https://github.com/sensy-one/home-assistant-addons
-   ```
+The sensor appears on your network as `s1-basic-xxxxxx`, where the last six characters come from its MAC address.
 
-4. Search for **Sensy-One Zone Editor**.
-5. Select **Install** and then **Start**.
-6. Optionally enable **Show in sidebar**.
+### 4. Add to Homey Pro
 
-**Create your zones**
+1. Install the [SENSY-ONE app](https://homey.app/a/com.sensy-one/) on your Homey Pro.
+2. Make sure the S1 Basic and Homey Pro are on the same local network.
+3. Add the S1 Basic from the SENSY-ONE app.
+4. The LED lights up pink for 2 seconds and then switches off. This happens only on the first connection. Setup is complete.
 
-1. Open **Sensy-One Zone Editor** from Home Assistant.
-2. Select your S1 Basic sensor.
-3. Create your floorplan.
-4. Place and rotate the sensor on the floorplan.
-5. Draw Zone 1, Zone 2, Zone 3, or the Exclusion Zone.
-6. Save the configuration.
+### 5. Draw your zones
 
-The app also provides live target visualization, 2D and 3D views, and heatmap analysis. See the [Sensy-One Zone Editor repository](https://github.com/sensy-one/home-assistant-addons) for its complete guide.
+The S1 Basic has three detection zones and one exclusion zone. Each detection zone reports its own presence, movement and target count, so your desk, sofa or bed can each trigger their own automations. Use the exclusion zone for things that move on their own, such as a fan or a curtain. The sensor ignores everything inside it.
 
-Targets inside the Exclusion Zone are excluded from new radar detections. A previously held target can remain present until its holding period expires.
+In Home Assistant, use the [Zone Editor](https://github.com/sensy-one/home-assistant-addons). In the add-on store it is listed as **S1 Zone editor**. This is the same tool. The add-on needs Home Assistant OS or a Supervised install, and at least one floor in Home Assistant. Create floors under **Settings > Areas, labels & zones**.
 
-## Useful radar settings
+Install the Zone Editor:
 
-In Homey, open the sensor's advanced settings. In Home Assistant, use the controls on its device page. Labels may differ by platform:
+1. Open [Add the Sensy-One add-on repository to Home Assistant](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fsensy-one%2Fhome-assistant-addons) and confirm, or add it by hand:
+   1. In Home Assistant, go to **Settings > Add-ons > Add-on Store**.
+   2. Open the menu (three dots, top right), select **Repositories**, add `https://github.com/sensy-one/home-assistant-addons` and close the dialog.
+2. Find **S1 Zone editor** in the **Sensy One Add-ons** section and select **Install**.
+3. Select **Start** and turn on **Show in sidebar**.
 
-- **Detection Range** limits how far the radar should detect targets.
-- **Any Movement Threshold** determines how fast a target must move before movement is detected.
-- **Any Presence Delay** keeps presence active briefly after the last target disappears.
-- **Radar Flip Y Axis** reverses the left and right target view for alternative mounting positions.
-- **Radar Bluetooth** controls the Bluetooth function inside the LD2450. It is off by default.
-- **Radar Single Target** switches the LD2450 between single-target and multi-target mode.
+Draw the zones:
 
-The presence delay only affects **Any Presence**. With the holding engine disabled, target information and **All Targets Count** return to zero when the target disappears.
+1. Open **S1 Zone editor** from the sidebar, open the **Device** list and select your S1 Basic. Your S1 Basic is listed automatically. **Live Targets** shows the people it detects right now.
 
-## Anti-drop holding engine
+<details>
+<summary>Optional: Place the S1 Basic on a floorplan</summary>
 
-The holding engine prevents presence flicker when the LD2450 temporarily loses a person who is sitting very still. Each target progresses through **Moving**, **Stationary**, and **Holding** states. Only a target that has remained stationary for the configured time is retained after a dropout.
+1. Select **Floorplan** and select a floor in the **Floor** list.
+2. In the toolbar at the bottom right, select the **Walls** tool and click to place wall points. Right-click to end a wall and start a new one.
+3. Select the **Sensors** tool, select your S1 Basic and click where it is mounted. Use the field-of-view handles to turn it until it faces the same way as the real sensor.
+4. Select **Save** to store the floorplan.
 
-The controls are available on the Home Assistant device page:
+In Floorplan view, draw zones with the **Zone polygon** tool.
 
-- **Radar Holding Engine** enables or disables anti-drop holding.
-- **Radar Gate Radius** sets the allowed position change while a target qualifies for holding.
-- **Radar Stationary Speed Threshold** defines when a target is considered stationary.
-- **Radar Stationary Time** defines how long a target must remain stationary before it can be held.
-- **Radar Dropout Hold Time** defines the maximum retention time after a dropout.
+</details>
 
-## Air-quality sensors
+2. Select **Zone 1**, **Zone 2**, **Zone 3** or **Exclusion Zone**.
+3. Click on the map to add points, up to eight per zone. Drag a point to move it, click an edge to add a point, and right-click a point to remove it. A zone needs at least three points to work.
+4. Select **Save**. The zones are written to the sensor, so they keep working after a restart and when the Zone Editor is closed.
+5. Walk through the room and check the result in **Live Targets**. Your zones are active.
 
-S1 Basic supports **one add-on at a time: BME688 or SCD40**. These modules use the same connection and cannot be installed together.
+If left and right look swapped in the Zone Editor, turn on **RADAR | Flip Y Axis** on the device page in Home Assistant, under **Configuration**.
 
-The firmware includes the entities for both module options. All BME688 and SCD40 entities are **disabled by default in Home Assistant**. Enable only the entities for the module you have installed, and leave those for the other module disabled.
+<details>
+<summary>Optional: Run the Zone Editor in Docker</summary>
 
-Disconnect power before changing the module, then reconnect S1 Basic. Home Assistant remembers existing enabled/disabled choices, so disable the old module's entities if you switch add-ons.
+If your Home Assistant runs without add-ons, for example Home Assistant Container or Core, run the Zone Editor as a Docker container instead. Follow the Docker steps in the [Zone Editor](https://github.com/sensy-one/home-assistant-addons) repository, then open `http://<docker-host-ip>:8099` in your browser.
 
-### Optional BME688
+</details>
 
-The optional BME688 shows temperature, humidity, air pressure, gas resistance, IAQ, equivalent CO2, and equivalent VOC.
+On Homey Pro, draw your zones in the SENSY-ONE app:
 
-Equivalent CO2 and equivalent VOC are calculated air-quality estimates. They are not direct CO2 or VOC measurements. The IAQ sensor needs time to stabilize after first use or a factory reset.
+1. In the Homey app, go to **Settings > Apps > SENSY-ONE > App settings**.
+2. Select your S1 Basic.
+3. Draw your detection zones and the exclusion zone, then save. Your zones are active.
 
-Adjust the BME688 temperature offset with **BME688 Temp Offset** in Home Assistant after the device has warmed up.
+### Optional steps
 
-### Optional SCD40
+<details>
+<summary>Optional: Check the holding engine</summary>
 
-The optional SCD40 module measures true CO2, temperature, and humidity. Enable its measurement entities, temperature offset, calibration button and factory-reset button as needed on the Home Assistant device page.
+For people who sit very still, for example while reading.
 
-For calibration, use the SCD40 controls on the device page:
+A person who sits very still can briefly drop out of the radar. The holding engine keeps them present through these dropouts, so your lights stay on while you read.
 
-1. Place the sensor in stable air with a known CO2 concentration.
-2. Allow its readings to stabilize.
-3. Press **SCD40 Forced Calibration**.
+1. In Home Assistant, go to **Settings > Devices & services > ESPHome** and select the S1 Basic. On Homey Pro, open the sensor's settings.
+2. Check that **RADAR | Holding Engine** under **Configuration** is on. It is on by default.
 
-The SCD40 also provides a temperature offset and factory-reset button. It operates independently of the alternative BME688 add-on.
+</details>
 
-The shared **MODE | Realtime** control is also disabled by default in Home Assistant. Enable it if needed: on publishes environmental measurements as they become available; off limits each measurement to approximately one publication per minute.
+<details>
+<summary>Optional: Set up the CO₂ or BME688 add-on</summary>
 
-## LED
+Only if you fitted the S1 BME688 Add-on or the [S1-E1 CO₂ Add-on](https://sensy-one.com/products/s1-pro-co-add-on-1) (SCD40).
 
-**Homey Pro:** use the sensor's Flow actions in a supported SENSY-ONE app version to set LED power, colour and brightness.
+These steps are for Home Assistant. Fit one add-on at a time.
 
-**Home Assistant:**
+1. Disconnect power, fit the add-on and power the sensor again.
+2. In Home Assistant, go to **Settings > Devices & services > ESPHome** and select the S1 Basic.
+3. The add-on entities are disabled until you turn them on, so they are hidden. Select **+N entities not shown** to list them.
+4. Turn on the entities for your add-on only (**BME688** or **SCD40**): select each one, open its settings (cog icon), turn on **Enabled** and select **Update**. Leave the other add-on's entities disabled.
 
-Use **WS2812 | LED** under **Configuration** in Home Assistant to select the LED colour, brightness, or power state. The LED faces the mounting surface from the rear of the PCB.
+With the BME688 add-on, give it time to learn the room. Its IAQ reading is reliable once **BME688 IAQ Accuracy** reads **Calibrated**.
 
-The purple breathing effect is used during initial onboarding. Your selected LED settings are remembered after a restart.
+To calibrate the SCD40 add-on by hand, do this once:
 
-## Bluetooth proxy
+1. On the device page, turn on **SCD40 | Forced Calibration** in the same way. It is hidden by default.
+2. Place the sensor in fresh outdoor air or by a wide-open window, away from people.
+3. Wait a few minutes for the readings to settle.
+4. Select **SCD40 | Forced Calibration**.
 
-S1 Basic includes the ESPHome Bluetooth proxy, as on S1 Pro. It is off by default. Enable **BLE | Proxy** on the Home Assistant device page to use it with supported Bluetooth integrations. This is separate from **Radar Bluetooth**, which controls Bluetooth inside the LD2450 module. BLE Improv onboarding is also included, as on S1 Pro.
+</details>
 
-## Restart and reset
+<details>
+<summary>Optional: Turn on the Bluetooth proxy</summary>
 
-- **Radar Restart Module** restarts only the LD2450 radar.
-- **Radar Factory Reset** resets the LD2450 settings.
-- **SCD40 Factory Reset** resets the optional SCD40, when that module is installed.
-- **ESP32 Restart Module** restarts the complete S1 Basic.
-- **ESP32 Factory Reset** erases the device's saved settings.
+For Home Assistant, if you want it to reach Bluetooth devices near the sensor.
 
-After an ESP32 factory reset, complete Wi-Fi setup and configure S1 Basic again.
+1. In Home Assistant, go to **Settings > Devices & services > ESPHome** and select the S1 Basic.
+2. Turn on **BLE | Proxy** under **Configuration**. It is off by default.
 
-## Firmware update or recovery
+</details>
 
-Firmware files are available in the [latest release](https://github.com/sensy-one/S1-Basic/releases/latest).
+## Firmware updates
 
-### Home Assistant updates
+> [!WARNING]
+> Keep the S1 Basic powered until it has restarted on the new firmware.
 
-Use **ESP32 | Firmware Update** on the S1 Basic device page to install an available firmware update. The device checks the S1 Basic release manifest every six hours.
+New firmware is published on the [Releases page](https://github.com/sensy-one/S1-Basic/releases). Every release contains `manifest.json` and files ending in `.ota.bin` and `.factory.bin`.
 
-Keep S1 Basic powered until the installation is complete and it reconnects.
+### Update in Home Assistant
 
-### Web interface updates
+The S1 Basic checks GitHub for a new release every 6 hours, so it needs internet access.
 
-1. Open the [latest release](https://github.com/sensy-one/S1-Basic/releases/latest) and download `S1_Basic_v1.0.0_ota.bin`.
-2. Open S1 Basic's local IP address in your browser.
-3. Find the firmware-upload control and select the OTA file.
-4. Start the update and wait for S1 Basic to reconnect.
+1. When an update is available, Home Assistant shows it under **Settings > Updates** and on the device page as **ESP32 | Firmware Update**.
+2. Select the update and then **Update**. Nothing is installed until you do.
+3. Wait until the sensor restarts. **ESP32 | Firmware Update** on the device page now shows the new version.
 
-### USB installation or recovery
+### Other ways to update
 
-1. Open the [latest release](https://github.com/sensy-one/S1-Basic/releases/latest) and download `S1_Basic_v1.0.0_factory.bin`.
-2. Open [ESPHome Web](https://web.esphome.io/) in Chrome or Edge on a desktop computer.
-3. Connect S1 Basic using a USB data cable and the bottom-facing USB-C port.
-4. Select **Connect** and choose the S1 Basic serial port.
-5. Select **Install** and choose the downloaded factory firmware file.
-6. Wait until flashing and verification are complete.
+<details>
+<summary>Optional: Update by hand from the web page</summary>
 
-ESPHome Web is used only to install the firmware file. No ESPHome setup is needed.
+1. Download the file ending in `.ota.bin` from the [latest release](https://github.com/sensy-one/S1-Basic/releases/latest).
+2. Open the sensor's web page: in Home Assistant, go to **Settings > Devices & services > ESPHome**, select the S1 Basic and select **Visit**, or open `http://<sensor-ip>` in your browser. You find the IP address in your router's list of connected devices. Home Assistant shows it too.
+3. Under **OTA Update**, choose the file and select **Update**.
+4. Wait until the sensor restarts. If the page stops responding, refresh it. In Home Assistant, **ESP32 | Firmware Update** on the device page now shows the new version.
 
-If no serial port appears, check that the USB cable supports data. If necessary, hold **BOOT** while connecting S1 Basic to enter download mode.
+</details>
 
-A factory installation can erase saved settings. Complete Wi-Fi setup and configure S1 Basic again afterwards.
+<details>
+<summary>Optional: Recover or update over USB</summary>
 
-## Troubleshooting
+> [!CAUTION]
+> A factory install can erase saved settings, including your zones.
 
-### S1 Basic is not discovered
+Use this if the sensor no longer starts or cannot be reached over Wi-Fi.
 
-- Check that S1 Basic has joined your Wi-Fi network.
-- Keep Homey Pro or Home Assistant on the same local network as S1 Basic.
-- In Homey, start adding **SENSY-ONE** using an app version with S1 Basic support.
-- In Home Assistant, add the ESPHome integration using the device's IP address if discovery does not appear.
+1. Download the file ending in `.factory.bin` from the [latest release](https://github.com/sensy-one/S1-Basic/releases/latest).
+2. Connect the S1 Basic to your computer with a USB-C data cable. Some cables only charge.
+3. Open [ESPHome Web](https://web.esphome.io/) in Chrome or Edge, select **Connect** and choose the serial port of the sensor.
+4. Select **Install**, choose the `.factory.bin` file and wait until it finishes.
+5. Disconnect the USB-C data cable and connect the S1 Basic to its 5 V USB-C power supply again.
+6. Set up Wi-Fi again as in [step 2](#2-connect-to-your-network).
 
-### Sensors or controls are missing
+You do not need an ESPHome setup for this. ESPHome Web is only used to write the file.
 
-- In Homey, check the SENSY-ONE app version. Zone readings appear after you configure the zones; LED controls are Flow actions.
-- In Home Assistant, show disabled entities and enable those belonging to the installed module.
-- Only one add-on can be connected: **BME688 or SCD40**. Leave the other module's entities disabled.
-- Check the module connection with power disconnected, then power S1 Basic again.
+</details>
 
-### The LED keeps breathing purple
+---
 
-Initial onboarding has not completed. Check the Wi-Fi connection and add S1 Basic to Home Assistant or a supported Homey app so an ESPHome API client connects.
+Questions or ideas? Join the community on Discord or open an [issue](../../issues).
 
-### BME688 or SCD40 values are unknown
+[![Join our Discord](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv9%2Finvites%2FTB78Wprn66%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&suffix=%20members&label=Join%20our%20Discord&logo=discord&logoColor=white&color=5865F2&style=for-the-badge)](https://discord.com/invite/TB78Wprn66)
 
-This is expected when the corresponding optional module is not installed. Enable only the entities for your installed add-on and allow time for the first measurements.
-
-### Firmware update information is unavailable
-
-S1 Basic needs internet access to retrieve the release manifest. Check that the latest GitHub release contains `manifest.json` and the OTA file referenced by it.
-
-## Support
-
-- [GitHub Issues](https://github.com/sensy-one/S1-Basic/issues)
-- [Sensy-One Discord](https://discord.gg/TB78Wprn66)
+[sensy-one.com](https://sensy-one.com) · [Licence](LICENSE)
